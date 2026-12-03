@@ -12,6 +12,14 @@ EOT
     hostname_binding_id = string
     ssl_state           = string
   }))
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_certificate_bindings : (
+        contains(["IpBasedEnabled", "SniEnabled"], v.ssl_state)
+      )
+    ])
+    error_message = "must be one of: IpBasedEnabled, SniEnabled"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
